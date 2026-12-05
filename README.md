@@ -46,14 +46,14 @@ Every technique is a documented function (name, input, output). `main()` at the 
 
 - **Q1:** road safety has plateaued at about 55,000 accidents and 3,500 deaths per year. An accident is about 20 times deadlier in rural départements than in Paris, and mortality per inhabitant is highest overseas and in rural départements.
 - **Q2:** driving at night without street lighting on departmental roads, trucks outside built-up areas, and head-on collisions on 80 km/h roads each multiply the risk of death by about 3. These rules hold every year from 2022 to 2025.
-- **Q3:** the trend is flat and the seasonality is very regular: February is the lowest month, June the highest, August dips, and Friday has the most accidents. Prophet's error on 2025 is 10.5% (MAE 15.7 accidents/day), compared with 11.6% for the 3-year average, 13.2% for the yearly naive and 16.4% for the weekly naive. The 2026 forecast is about 54,700 accidents.
-- **Q4:** DBSCAN finds 205 black spots, mostly in Paris and its inner suburbs, and 80% of them are present every year. Accidents inside them fell by 19% between 2022 and 2025.
+- **Q3:** the trend is flat and the seasonality is very regular: February is the lowest month, June the highest, August dips, and Friday has the most accidents. Prophet's error on 2025 is 10.5% (MAE 15.7 accidents/day), compared with 11.6% for the 3-year average, 13.2% for the yearly naive and 16.4% for the weekly naive. The same test on 2024 gives the same ranking (11.8% vs 12.4%). The 2026 forecast is about 54,700 accidents.
+- **Q4:** DBSCAN finds 205 black spots, mostly in Paris and its inner suburbs, and 80% of them are present every year. Accidents inside them fell by 19% between 2022 and 2025. The choice of eps = 150 m is backed by a sensitivity table, and a second run on severe accidents only shows that rural danger is spread out rather than concentrated in spots.
 
 ## How to run
 
 ```bash
 pip install -r requirements.txt
-jupyter notebook ARHAB_notebook.ipynb      # Run All (about 3-5 minutes)
+jupyter notebook ARHAB_notebook.ipynb      # Run All (about 3 minutes)
 ```
 The last cell runs `main()`. It saves the result tables to `outputs/`, writes `outputs/ARHAB_dashboard.html` and starts the Dash app at **http://127.0.0.1:8050**.
 To run the notebook without starting the app, set the environment variable `LAUNCH_DASHBOARD=0`.
