@@ -1,17 +1,17 @@
-# Road Accidents in France 2022–2025: a KDD study of the BAAC database
+# Road Accidents in France 2022-2025: a KDD study of the BAAC database
 
 Final project for **Programming for Data Science** (ESILV, Hugo Alatrista-Salas).
 
-**Team:** Samia ARHAB (team head), Imane BOUNA MOCTAR, Meriam BOUMEDIENE
+**Team:** Samia ARHAB (team leader), Imane BOUNA MOCTAR, Meriam BOUMEDIENE
 
 **Repository:** https://github.com/imanebm/baac-2025-accidents-routiers
 
 ## Dataset
 
-**BAAC 2022–2025**: *Bases de données annuelles des accidents corporels de la circulation routière* (ONISR, data.gouv.fr).
+**BAAC 2022-2025**: *Bases de données annuelles des accidents corporels de la circulation routière* (ONISR, data.gouv.fr).
 It covers every road accident in France that injured at least one person, over 4 years. Each year has 4 linked files:
 
-| Table | Rows 2022–2025 | One row = |
+| Table | Rows 2022-2025 | One row = |
 |---|---|---|
 | `caract-YYYY.csv` (`carcteristiques-2022.csv`) | 219,619 | accident: date, time, GPS, département, light, weather, collision type |
 | `lieux-YYYY.csv` | 267,526 | road segment: road category, speed limit, surface |
@@ -34,9 +34,9 @@ All 16 BAAC files are stored gzip-compressed (`.csv.gz`) to stay well under GitH
 | Selection | Load the 16 BAAC files and stack the 4 years, despite the format differences between years |
 | Pre-processing | Convert missing-value codes to NaN, cast types, profile every column (types, missing values, ranges), run data-quality checks per year, document each cleaning decision |
 | Transformation | Build one analytical record per accident: worst injury, killed/hospitalised counts, vehicles involved, time features |
-| **Q1: Grouping** | Indicators per département (lethality, deaths per 100k inhabitants per year), change 2022 → 2025, share of users killed per age band |
-| **Q2: Frequent patterns** | FP-Growth + association rules `{circumstances} → Fatal` (support, confidence, lift), then the lift of each rule measured year by year to test its stability |
-| **Q3: Time series** | Daily series, monthly comparison by year, hour × weekday cycles, then a Prophet decomposition (trend, yearly and weekly seasonality, holidays). Prophet is trained on 2022–2024, **tested on every day of 2025** against 3 seasonal baselines, then used to forecast 2026 |
+| **Q1: Grouping** | Indicators per département (lethality, deaths per 100k inhabitants per year), change 2022 to 2025, share of users killed per age band |
+| **Q2: Frequent patterns** | FP-Growth + association rules `{circumstances} to Fatal` (support, confidence, lift), then the lift of each rule measured year by year to test its stability |
+| **Q3: Time series** | Daily series, monthly comparison by year, hour × weekday cycles, then a Prophet decomposition (trend, yearly and weekly seasonality, holidays). Prophet is trained on 2022-2024, **tested on every day of 2025** against 3 seasonal baselines, then used to forecast 2026 |
 | **Q4: Spatial** | **DBSCAN** with haversine distance (eps = 150 m, minPts = 30) on the 4 years pooled to find black spots, and a check of whether each one persists every year |
 | Dashboard | **Dash** app with 4 tabs and interactive controls, plus a static HTML export |
 
@@ -53,7 +53,7 @@ Every technique is a documented function (name, input, output). `main()` at the 
 
 ```bash
 pip install -r requirements.txt
-jupyter notebook ARHAB_notebook.ipynb      # Run All (about 3–5 minutes)
+jupyter notebook ARHAB_notebook.ipynb      # Run All (about 3-5 minutes)
 ```
 The last cell runs `main()`. It saves the result tables to `outputs/`, writes `outputs/ARHAB_dashboard.html` and starts the Dash app at **http://127.0.0.1:8050**.
 To run the notebook without starting the app, set the environment variable `LAUNCH_DASHBOARD=0`.
