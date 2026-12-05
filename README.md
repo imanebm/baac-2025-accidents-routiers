@@ -1,22 +1,26 @@
-# Road Accidents in France 2025: a KDD study of the BAAC database
+# Road Accidents in France 2022–2025: a KDD study of the BAAC database
 
 Final project for **Programming for Data Science** (ESILV, Hugo Alatrista-Salas).
 
 **Team:** Samia ARHAB (team head), Imane BOUNA MOCTAR, Meriam BOUMEDIENE
 
+**Repository:** https://github.com/imanebm/baac-2025-accidents-routiers
+
 ## Dataset
 
-**BAAC 2025**: *Bases de données annuelles des accidents corporels de la circulation routière* (ONISR, data.gouv.fr).
-Every road accident in France in 2025 that injured at least one person, split across 4 linked files:
+**BAAC 2022–2025**: *Bases de données annuelles des accidents corporels de la circulation routière* (ONISR, data.gouv.fr).
+It covers every road accident in France that injured at least one person, over 4 years. Each year has 4 linked files:
 
-| File | Rows | One row = |
+| Table | Rows 2022–2025 | One row = |
 |---|---|---|
-| `data/caract-2025.csv` | 55,093 | accident: date, time, GPS, département, light, weather, collision type |
-| `data/lieux-2025.csv` | 71,116 | road segment: road category, speed limit, surface |
-| `data/vehicules-2025.csv` | 93,865 | vehicle: category, obstacle hit, manoeuvre |
-| `data/usagers-2025.csv` | 126,376 | road user: injury severity, age, sex |
+| `caract-YYYY.csv` (`carcteristiques-2022.csv`) | 219,619 | accident: date, time, GPS, département, light, weather, collision type |
+| `lieux-YYYY.csv` | 267,526 | road segment: road category, speed limit, surface |
+| `vehicules-YYYY.csv` | 374,621 | vehicle: category, obstacle hit, manoeuvre |
+| `usagers-YYYY.csv` | 504,014 | road user: injury severity, age, sex |
 
-It is a **multidimensional** dataset with three dimensions: temporal (date, hour), spatial (lat/long, département) and analytical (conditions, vehicles, injuries).
+It is a **multidimensional** dataset with three dimensions: temporal (date, hour, 1,461 consecutive days), spatial (lat/long, département) and analytical (conditions, vehicles, injuries).
+
+The file names are kept exactly as published. The 2022 accident file is named `carcteristiques-2022.csv` and uses the key `Accident_Id`; the loader handles both.
 
 **External data** (counts toward the +1 bonus):
 - `data/external/pop_dep.csv`: INSEE population estimates per département (mirror: 3liz/lizmap-web-client-demo)
@@ -27,29 +31,29 @@ It is a **multidimensional** dataset with three dimensions: temporal (date, hour
 
 | Step | Content |
 |---|---|
-| Selection | Load the 4 BAAC tables and the external data |
-| Pre-processing | Convert the missing-value codes (`-1`, `N/A`) to NaN, cast types, profile every column (types, missing values, ranges), document each cleaning decision |
+| Selection | Load the 16 BAAC files and stack the 4 years, despite the format differences between years |
+| Pre-processing | Convert missing-value codes to NaN, cast types, profile every column (types, missing values, ranges), run data-quality checks per year, document each cleaning decision |
 | Transformation | Build one analytical record per accident: worst injury, killed/hospitalised counts, vehicles involved, time features |
-| **Q1: Grouping** | Indicators per département: lethality, deaths per 100k inhabitants; share of users killed per age band |
-| **Q2: Frequent patterns** | FP-Growth + association rules `{circumstances} → Fatal` (support, confidence, lift), with redundant rules pruned |
-| **Q3: Temporal** | Hour × weekday heatmaps, then a **Prophet** forecast (weekly seasonality + French holidays), evaluated on a Nov–Dec hold-out against naive baselines, with a Q1-2026 forecast |
-| **Q4: Spatial** | **DBSCAN** with haversine distance (eps = 200 m, minPts = 10) to find accident hotspots (black spots), ranked by number of severe accidents |
+| **Q1: Grouping** | Indicators per département (lethality, deaths per 100k inhabitants per year), change 2022 → 2025, share of users killed per age band |
+| **Q2: Frequent patterns** | FP-Growth + association rules `{circumstances} → Fatal` (support, confidence, lift), then the lift of each rule measured year by year to test its stability |
+| **Q3: Time series** | Daily series, monthly comparison by year, hour × weekday cycles, then a Prophet decomposition (trend, yearly and weekly seasonality, holidays). Prophet is trained on 2022–2024, **tested on every day of 2025** against 3 seasonal baselines, then used to forecast 2026 |
+| **Q4: Spatial** | **DBSCAN** with haversine distance (eps = 150 m, minPts = 30) on the 4 years pooled to find black spots, and a check of whether each one persists every year |
 | Dashboard | **Dash** app with 4 tabs and interactive controls, plus a static HTML export |
 
 Every technique is a documented function (name, input, output). `main()` at the end of the notebook calls them all and launches the dashboard.
 
 ## Key results
 
-- **Q1:** cities concentrate the accidents, while rural and overseas départements concentrate the deaths. About 1 person is killed per 100 accidents in Paris, compared with around 20 per 100 in Haute-Marne or Vienne.
-- **Q2:** a heavy goods vehicle on a departmental road makes an accident **4.4×** more likely to be fatal. Night driving without street lighting, single-vehicle crashes and head-on collisions on 80 km/h roads multiply the risk by about 3.
-- **Q3:** Friday 17:00 is the busiest hour of the year. Night accidents (0–6h) are twice as deadly. Prophet's MAE is 20.9 accidents/day, compared with 24.7 for the seasonal-naive baseline (about 16% better).
-- **Q4:** 220 hotspots, mostly in Paris and its inner suburbs. 92% of accidents are isolated.
+- **Q1:** road safety has plateaued at about 55,000 accidents and 3,500 deaths per year. An accident is about 20 times deadlier in rural départements than in Paris, and mortality per inhabitant is highest overseas and in rural départements.
+- **Q2:** driving at night without street lighting on departmental roads, trucks outside built-up areas, and head-on collisions on 80 km/h roads each multiply the risk of death by about 3. These rules hold every year from 2022 to 2025.
+- **Q3:** the trend is flat and the seasonality is very regular: February is the lowest month, June the highest, August dips, and Friday has the most accidents. Prophet's error on 2025 is 10.5% (MAE 15.7 accidents/day), compared with 11.6% for the 3-year average, 13.2% for the yearly naive and 16.4% for the weekly naive. The 2026 forecast is about 54,700 accidents.
+- **Q4:** DBSCAN finds 205 black spots, mostly in Paris and its inner suburbs, and 80% of them are present every year. Accidents inside them fell by 19% between 2022 and 2025.
 
 ## How to run
 
 ```bash
 pip install -r requirements.txt
-jupyter notebook ARHAB_notebook.ipynb      # Run All
+jupyter notebook ARHAB_notebook.ipynb      # Run All (about 3–5 minutes)
 ```
 The last cell runs `main()`. It saves the result tables to `outputs/`, writes `outputs/ARHAB_dashboard.html` and starts the Dash app at **http://127.0.0.1:8050**.
 To run the notebook without starting the app, set the environment variable `LAUNCH_DASHBOARD=0`.
@@ -59,10 +63,8 @@ The maps are drawn from the GeoJSON as SVG, so **the dashboard works without int
 ## Repository structure
 
 ```
-ARHAB_notebook.ipynb   main deliverable (executed, with outputs)
+ARHAB_notebook.ipynb      main deliverable (executed, with outputs)
 requirements.txt
-data/                     BAAC 2025 csv files + external/
-outputs/
-  ARHAB_dashboard.html          static, self-contained dashboard (evidence it works)
-  q1_*.csv … q4_*.csv     result tables
+data/                     16 BAAC csv files (2022–2025) + external/
+outputs/                  created by the notebook: ARHAB_dashboard.html + result tables (csv)
 ```
